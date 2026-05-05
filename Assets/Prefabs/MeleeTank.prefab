@@ -197,6 +197,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHP
   maxHealth: 200
-  currentHealth: 200
+  currentHealth: 10
   healthBarPrefab: {fileID: 0}
   healthBarOffset: {x: 0, y: 0.8, z: 0}

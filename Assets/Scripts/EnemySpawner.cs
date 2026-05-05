@@ -8,6 +8,8 @@ public class EnemySpawner : MonoBehaviour
     public GameObject archerPrefab;
     public GameObject meleeTankPrefab;
     public GameObject dragonBossPrefab;
+    public BossHPBar bossHealthBar;
+    
 
     [Header("Wave Settings")]
     public float timeBetweenWaves = 5f;   // Countdown before next wave
@@ -202,6 +204,8 @@ public class EnemySpawner : MonoBehaviour
                     spawnPos,
                     Quaternion.identity
                 );
+
+                
                 activeEnemies.Add(tank);
                 yield return new WaitForSeconds(0.5f);
             }
@@ -237,6 +241,21 @@ public class EnemySpawner : MonoBehaviour
                 dragonSpawnPos,
                 Quaternion.identity
             );
+
+            DragonHP dragonHP = dragon.GetComponent<DragonHP>();
+                if (dragonHP != null && bossHealthBar != null)
+                {
+                    dragonHP.bossHPBar = bossHealthBar;
+                    Debug.Log("BossHPBar assigned to Dragon!");
+                }
+                else
+                {
+                    if (dragonHP == null)
+                        Debug.LogWarning("DragonHP not found on Dragon!");
+                    if (bossHealthBar == null)
+                        Debug.LogWarning("BossHPBar not assigned in EnemySpawner!");
+                }
+
             activeEnemies.Add(dragon);
         }
 

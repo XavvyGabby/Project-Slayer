@@ -14,8 +14,15 @@ public class EnemyHP : MonoBehaviour
     private GameObject healthBarInstance;
     private Slider healthSlider;
 
-    void Start()
+    protected virtual void Start()
     {
+        // Validate maxHealth
+        if (maxHealth <= 0)
+        {
+            Debug.LogError(gameObject.name + ": maxHealth must be greater than 0!");
+            maxHealth = 100; // Fallback value
+        }
+
         currentHealth = maxHealth;
 
         // Spawn the health bar
@@ -47,32 +54,54 @@ public class EnemyHP : MonoBehaviour
     void Update()
     {
         // Health bar always follows the enemy
-        if (healthBarInstance != null)
-            healthBarInstance.transform.position = transform.position + healthBarOffset;
+        if (healthBarInstance != null && !healthBarInstance.Equals(null))
+        {
+            if (healthBarInstance.activeSelf)
+                healthBarInstance.transform.position = transform.position + healthBarOffset;
+        }
     }
 
-    public void TakeDamage(int damage)
+    public virtual void TakeDamage(int damage)
+{
+    // Validate damage
+    if (damage < 0)
     {
-        currentHealth -= damage;
-        currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);
-
-        Debug.Log("Enemy took " + damage + " damage! HP: " + currentHealth);
-
-        // Update the health bar fill
-        if (healthSlider != null)
-            healthSlider.value = currentHealth;
-
-        if (currentHealth <= 0)
-            Die();
+        Debug.LogWarning(gameObject.name + ": Negative damage value received!");
+        return;
     }
 
-    void Die()
-    {
-        Debug.Log("Enemy defeated!");
+    // Don't process damage if already dead
+    if (currentHealth <= 0)
+        return;
 
-        if (healthBarInstance != null)
+    currentHealth -= damage;
+    currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);
+
+    Debug.Log("Enemy took " + damage +
+        " damage! HP: " + currentHealth);
+
+    if (currentHealth <= 0)
+        Die();
+}
+
+public virtual void Die()
+{
+    Debug.Log("Enemy defeated!");
+
+    // Clean up health bar safely
+    if (healthBarInstance != null && !healthBarInstance.Equals(null))
+    {
+        try
+        {
             Destroy(healthBarInstance);
-
-        Destroy(gameObject);
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError("Error destroying health bar: " + e.Message);
+        }
     }
+
+    // Destroy this enemy
+    Destroy(gameObject);
+}
 }

@@ -1,14 +1,10 @@
 using UnityEngine;
 
-public class DragonHP : MonoBehaviour
+public class DragonHP : EnemyHP
 {
-    [Header("Health Settings")]
-    public int maxHealth = 500;
-    public int currentHealth;
-
     [Header("Phase Thresholds")]
-    public int phase2Threshold = 333;  // 66% HP
-    public int phase3Threshold = 166;  // 33% HP
+    public int phase2Threshold = 333;
+    public int phase3Threshold = 166;
 
     [Header("Boss HP Bar")]
     public BossHPBar bossHPBar;
@@ -16,16 +12,15 @@ public class DragonHP : MonoBehaviour
     private DragonBoss dragonBoss;
     private bool isInvincible = false;
 
-    void Start()
+    // Override Start to set Dragon specific values
+    protected override void Start()
     {
-        currentHealth = maxHealth;
+        maxHealth = 500;        // Override default EnemyHP value
+        base.Start();           // Call EnemyHP Start()
         dragonBoss = GetComponent<DragonBoss>();
 
-        // Initialize boss HP bar
         if (bossHPBar != null)
             bossHPBar.InitializeBossHP(maxHealth);
-        else
-            Debug.LogWarning("DragonHP: BossHPBar not assigned!");
     }
 
     public void SetInvincible(bool invincible)
@@ -33,37 +28,42 @@ public class DragonHP : MonoBehaviour
         isInvincible = invincible;
     }
 
-    public void TakeDamage(int damage)
+    // Override TakeDamage to add phase checks
+    public override void TakeDamage(int damage)
     {
-        // Can't damage during phase transition
+        // Prevent processing if already dead
+        if (currentHealth <= 0)
+            return;
+
         if (isInvincible)
         {
             Debug.Log("Dragon is invincible!");
             return;
         }
 
-        currentHealth -= damage;
-        currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);
+        // Call EnemyHP's TakeDamage
+        base.TakeDamage(damage);
 
-        // Update boss HP bar
-        if (bossHPBar != null)
-            bossHPBar.UpdateHP(currentHealth, maxHealth);
+        // Only process phase checks if still alive
+        if (currentHealth > 0)
+        {
+            // Update boss HP bar
+            if (bossHPBar != null)
+                bossHPBar.UpdateHP(currentHealth, maxHealth);
 
-        Debug.Log("Dragon took " + damage +
-            " damage! HP: " + currentHealth);
-
-        // Check phase transitions
-        CheckPhaseTransition();
-
-        if (currentHealth <= 0)
-            Die();
+            // Check phase transitions
+            CheckPhaseTransition();
+        }
     }
 
     void CheckPhaseTransition()
     {
-        if (dragonBoss == null) return;
+        if (dragonBoss == null)
+        {
+            Debug.LogWarning("DragonHP: DragonBoss component not found!");
+            return;
+        }
 
-        // Trigger phase transitions
         if (currentHealth <= phase2Threshold &&
             dragonBoss.currentPhase == 1)
         {
@@ -76,16 +76,39 @@ public class DragonHP : MonoBehaviour
         }
     }
 
-    void Die()
+    // Override Die for boss specific death
+    public override void Die()
     {
-        Debug.Log("Dragon defeated!");
+        // Hide boss HP bar if available
+        if (bossHPBar != null && !bossHPBar.Equals(null))
+        {
+            try
+            {
+                bossHPBar.HideBossHP();
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError("Error hiding boss HP bar: " + e.Message);
+            }
+        }
 
-        // Hide boss HP bar
-        if (bossHPBar != null)
-            bossHPBar.HideBossHP();
-
-        // Trigger death on DragonBoss
-        if (dragonBoss != null)
-            dragonBoss.OnDragonDeath();
+        // Call dragon boss death handler if available
+        if (dragonBoss != null && !dragonBoss.Equals(null))
+        {
+            try
+            {
+                dragonBoss.OnDragonDeath();
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError("Error in OnDragonDeath: " + e.Message);
+                base.Die(); // Fallback to base death
+            }
+        }
+        else
+        {
+            Debug.LogWarning("DragonHP: DragonBoss component not found, calling base Die()");
+            base.Die();
+        }
     }
 }
