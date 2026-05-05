@@ -2,8 +2,12 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!78 &1
 TagManager:
-  serializedVersion: 2
-  tags: []
+  serializedVersion: 3
+  tags:
+  - Wall
+  - Movable
+  - Enemy
+  - Audio
   layers:
   - Default
   - TransparentFX
@@ -41,3 +45,27 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: Background
+    uniqueID: 2271645189
+    locked: 0
+  - name: Obstacles
+    uniqueID: 3600801779
+    locked: 0
+  - name: Player
+    uniqueID: 2446070207
+    locked: 0
+  - name: UI
+    uniqueID: 2759670875
+    locked: 0
+  - name: EnemyHitbox
+    uniqueID: 2855769623
+    locked: 0
+  - name: Projectile
+    uniqueID: 422380123
+    locked: 0
+  - name: Weapon
+    uniqueID: 2620924789
+    locked: 0
+  m_RenderingLayers:
+  - Default
+  m_MigratedRenderPipelines: []
