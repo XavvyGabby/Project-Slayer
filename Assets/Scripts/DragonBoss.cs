@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections;
+using System.Collections.Generic;
 
 public class DragonBoss : MonoBehaviour
 {
@@ -45,6 +46,7 @@ public class DragonBoss : MonoBehaviour
     private Animator animator;
     private DragonHP dragonHP;
     private float currentSpeed;
+    private List<GameObject> summonedMinions = new List<GameObject>();
 
     void Start()
     {
@@ -274,8 +276,10 @@ public class DragonBoss : MonoBehaviour
             {
                 Vector2 spawnPos = (Vector2)transform.position +
                     Random.insideUnitCircle * 3f;
-                Instantiate(archerPrefab, spawnPos,
+                GameObject archer = Instantiate(archerPrefab, spawnPos,
                     Quaternion.identity);
+                if (archer != null)
+                    summonedMinions.Add(archer);
             }
             yield return new WaitForSeconds(0.3f);
         }
@@ -287,8 +291,10 @@ public class DragonBoss : MonoBehaviour
             {
                 Vector2 spawnPos = (Vector2)transform.position +
                     Random.insideUnitCircle * 3f;
-                Instantiate(meleeTankPrefab, spawnPos,
+                GameObject tank = Instantiate(meleeTankPrefab, spawnPos,
                     Quaternion.identity);
+                if (tank != null)
+                    summonedMinions.Add(tank);
             }
             yield return new WaitForSeconds(0.3f);
         }
@@ -345,6 +351,16 @@ public class DragonBoss : MonoBehaviour
     {
         StopAllCoroutines();
         rb.linearVelocity = Vector2.zero;
+
+        // Destroy any active minions when the dragon dies
+        for (int i = summonedMinions.Count - 1; i >= 0; i--)
+        {
+            GameObject minion = summonedMinions[i];
+            if (minion != null && !minion.Equals(null))
+                Destroy(minion);
+        }
+        summonedMinions.Clear();
+
         PlayAnimation("DeathDragon");
         StartCoroutine(DeathSequence());
     }
@@ -356,6 +372,9 @@ public class DragonBoss : MonoBehaviour
 
         Debug.Log("Dragon death complete → Game Complete!");
         // Hook into Game Complete Screen here later
+
+        // Destroy the dragon completely
+        Destroy(gameObject);
     }
 
     // =======================

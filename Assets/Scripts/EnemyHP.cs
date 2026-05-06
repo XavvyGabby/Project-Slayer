@@ -10,9 +10,13 @@ public class EnemyHP : MonoBehaviour
     [Header("Health Bar Settings")]
     public GameObject healthBarPrefab;
     public Vector3 healthBarOffset = new Vector3(0, 0.8f, 0);
+    public float hideDelay = 2f;
 
     private GameObject healthBarInstance;
     private Slider healthSlider;
+    private float hideTimer = 0f;
+    private bool isVisible = false;
+    
 
     protected virtual void Start()
     {
@@ -43,7 +47,7 @@ public class EnemyHP : MonoBehaviour
             }
 
             // Always visible — no hiding logic
-            healthBarInstance.SetActive(true);
+            healthBarInstance.SetActive(false);
         }
         else
         {
@@ -53,11 +57,20 @@ public class EnemyHP : MonoBehaviour
 
     void Update()
     {
-        // Health bar always follows the enemy
+        // Health bar always follows enemy position
         if (healthBarInstance != null && !healthBarInstance.Equals(null))
+            healthBarInstance.transform.position =
+                transform.position + healthBarOffset;
+
+        // Hide timer countdown
+        if (isVisible && healthBarInstance != null)
         {
-            if (healthBarInstance.activeSelf)
-                healthBarInstance.transform.position = transform.position + healthBarOffset;
+            hideTimer -= Time.deltaTime;
+            if (hideTimer <= 0f)
+            {
+                healthBarInstance.SetActive(false);
+                isVisible = false;
+            }
         }
     }
 
@@ -79,6 +92,19 @@ public class EnemyHP : MonoBehaviour
 
     Debug.Log("Enemy took " + damage +
         " damage! HP: " + currentHealth);
+
+    // Show health bar and reset timer
+    if (healthBarInstance != null)
+    {
+        healthBarInstance.SetActive(true);
+        isVisible = true;
+        hideTimer = hideDelay;
+
+        // Update slider value
+        if (healthSlider != null)
+            healthSlider.value = currentHealth;
+    }
+
 
     if (currentHealth <= 0)
         Die();

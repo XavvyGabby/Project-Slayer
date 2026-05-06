@@ -17,6 +17,7 @@ public class PlayerMovement2D : MonoBehaviour
     private float movementSoundCooldown = 0.3f;
     private float movementSoundTimer = 0f;
     private bool isMoving = false;
+    private Animator playerAnimator; // Reference to the player's Animator for movement animations
 
     void Awake()
     {
@@ -39,7 +40,14 @@ public class PlayerMovement2D : MonoBehaviour
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
-        
+
+        playerAnimator = GetComponent<Animator>();
+
+        if (playerAnimator == null)
+        {
+            Debug.LogWarning("PlayerMovement2D: No Animator found!");
+        }
+
         if (rb == null)
         {
             Debug.LogWarning("PlayerMovement2D: Rigidbody2D component is missing on the player object. Movement will fall back to Transform.", this);
@@ -67,6 +75,12 @@ public class PlayerMovement2D : MonoBehaviour
 
         // Track if player is moving for sound effects
         isMoving = movement.magnitude > 0.1f;
+
+        // Add this block for animation
+        if (playerAnimator != null)
+        {
+            playerAnimator.SetBool("isMoving", isMoving);
+        }
 
         // Play movement sound at intervals
         if (isMoving)

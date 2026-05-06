@@ -98,11 +98,14 @@ public class DragonHP : EnemyHP
             try
             {
                 dragonBoss.OnDragonDeath();
+                // DragonBoss.OnDragonDeath() will handle destruction after death animation
+                return; // Don't call base.Die() - DragonBoss handles destruction
             }
             catch (System.Exception e)
             {
                 Debug.LogError("Error in OnDragonDeath: " + e.Message);
-                base.Die(); // Fallback to base death
+                // Fall back to base death if DragonBoss death fails
+                base.Die();
             }
         }
         else
