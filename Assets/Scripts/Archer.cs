@@ -17,11 +17,16 @@ public class Archer : MonoBehaviour
     private float fireTimer;
     private Rigidbody2D rb;
     private Transform player;
-
+    private Animator characterAnimator;
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        characterAnimator = GetComponentInChildren<Animator>();
+
+        if (characterAnimator == null)
+            Debug.LogWarning("Archer: No Animator found!");
+
         FindPlayer();
     }
 
@@ -36,12 +41,7 @@ public class Archer : MonoBehaviour
 
     void Update()
     {
-        // Try to find player if not found yet
-        if (player == null)
-        {
-            FindPlayer();
-            return;
-        }
+        if (player == null) { FindPlayer(); return; }
 
         float distanceToPlayer = Vector2.Distance(
             transform.position, player.position);
@@ -49,9 +49,15 @@ public class Archer : MonoBehaviour
         if (distanceToPlayer <= detectionRange)
         {
             if (distanceToPlayer > stopDistance)
+            {
                 MoveTowardsPlayer();
+                SetMoving(true);
+            }
             else
+            {
                 rb.linearVelocity = Vector2.zero;
+                SetMoving(false);
+            }
 
             if (distanceToPlayer <= shootingRange)
             {
@@ -66,6 +72,7 @@ public class Archer : MonoBehaviour
         else
         {
             rb.linearVelocity = Vector2.zero;
+            SetMoving(false);
         }
     }
 
@@ -80,6 +87,10 @@ public class Archer : MonoBehaviour
     {
         if (bulletPrefab == null) return;
 
+        // Trigger attack animation
+        if (characterAnimator != null)
+            characterAnimator.SetTrigger("Attack");
+
         Vector2 direction = (player.position -
             transform.position).normalized;
         GameObject newBullet = Instantiate(
@@ -91,6 +102,12 @@ public class Archer : MonoBehaviour
             bulletScript.shooterTag = gameObject.tag;
             bulletScript.Launch(direction);
         }
+    }
+
+    void SetMoving(bool moving)
+    {
+        if (characterAnimator != null)
+            characterAnimator.SetBool("IsMoving", moving);
     }
 
     void OnDrawGizmosSelected()

@@ -43,7 +43,7 @@ public class DragonBoss : MonoBehaviour
     private Rigidbody2D rb;
     private Transform player;
     private PlayerHP playerHP;
-    private Animator animator;
+    private Animator characterAnimator;
     private DragonHP dragonHP;
     private float currentSpeed;
     private List<GameObject> summonedMinions = new List<GameObject>();
@@ -51,9 +51,12 @@ public class DragonBoss : MonoBehaviour
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
-        animator = GetComponent<Animator>();
+        characterAnimator = GetComponentInChildren<Animator>();
         dragonHP = GetComponent<DragonHP>();
         currentSpeed = phase1Speed;
+
+        if (characterAnimator == null)
+            Debug.LogWarning("DragonBoss: No Animator found!");
 
         FindPlayer();
     }
@@ -90,7 +93,7 @@ public class DragonBoss : MonoBehaviour
     {
         // Chase player
         MoveTowardsPlayer(phase1Speed);
-        PlayAnimation("MoveDragon");
+        SetMoving(true);
 
         // Handle contact damage
         if (playerInContact)
@@ -109,7 +112,11 @@ public class DragonBoss : MonoBehaviour
         if (playerHP != null)
         {
             playerHP.TakeDamage(meleeDamage);
-            PlayAnimation("AttackDragon");
+
+            // Trigger attack animation
+            if (characterAnimator != null)
+                characterAnimator.SetTrigger("Attack");
+
             Debug.Log("Dragon melee hit for " + meleeDamage);
         }
     }
@@ -159,14 +166,14 @@ public class DragonBoss : MonoBehaviour
             {
                 isStriking = false;
                 rb.linearVelocity = Vector2.zero;
-                PlayAnimation("IdleDragon");
+                SetMoving(false);
             }
         }
         else
         {
             // Circle around player between strikes
             MoveTowardsPlayer(phase1Speed);
-            PlayAnimation("MoveDragon");
+            SetMoving(true);
 
             if (strikeTimer >= strikeCooldown)
             {
@@ -183,9 +190,9 @@ public class DragonBoss : MonoBehaviour
         // Save player position as target
         strikeTargetPos = player.position;
 
-        // Play climb animation for flying strike
-        PlayAnimation("ClimbDragon");
-        rb.linearVelocity = Vector2.zero;
+        // Trigger strike animation
+        if (characterAnimator != null)
+            characterAnimator.SetTrigger("Strike");
 
         // Brief pause before striking
         yield return new WaitForSeconds(0.5f);
@@ -200,7 +207,7 @@ public class DragonBoss : MonoBehaviour
     {
         // Always chase player in phase 3
         MoveTowardsPlayer(phase3Speed);
-        PlayAnimation("MoveDragon");
+        SetMoving(true);
 
         // Fireball attack
         fireTimer += Time.deltaTime;
@@ -221,8 +228,9 @@ public class DragonBoss : MonoBehaviour
 
     IEnumerator FireballCone()
     {
-        PlayAnimation("SpecialAttack");
-        rb.linearVelocity = Vector2.zero;
+        // Trigger attack animation for fireball
+        if (characterAnimator != null)
+            characterAnimator.SetTrigger("Attack");
 
         yield return new WaitForSeconds(0.3f);
 
@@ -263,8 +271,10 @@ public class DragonBoss : MonoBehaviour
 
     IEnumerator SummonMinions()
     {
-        // Play talk animation during summon
-        PlayAnimation("TalkDragon");
+        // Trigger summon animation
+        if (characterAnimator != null)
+            characterAnimator.SetTrigger("Summon");
+
         rb.linearVelocity = Vector2.zero;
 
         yield return new WaitForSeconds(1f);
@@ -318,8 +328,10 @@ public class DragonBoss : MonoBehaviour
         // Stop moving
         rb.linearVelocity = Vector2.zero;
 
-        // Play stun animation — dragon is invincible!
-        PlayAnimation("StunedDragon");
+        // Trigger stunned animation — invincible!
+        if (characterAnimator != null)
+            characterAnimator.SetTrigger("Stunned");
+
         dragonHP.SetInvincible(true);
 
         Debug.Log("Dragon transitioning to Phase " + phase);
@@ -361,36 +373,51 @@ public class DragonBoss : MonoBehaviour
         }
         summonedMinions.Clear();
 
-        PlayAnimation("DeathDragon");
+        // Trigger death animation
+        if (characterAnimator != null)
+            characterAnimator.SetTrigger("Death");
+
+        
         StartCoroutine(DeathSequence());
     }
 
     IEnumerator DeathSequence()
     {
+        // Disable collider
+        Collider2D col = GetComponent<Collider2D>();
+        if (col != null) col.enabled = false;
+        
         // Wait for death animation
         yield return new WaitForSeconds(2f);
 
-        Debug.Log("Dragon death complete → Game Complete!");
-        // Hook into Game Complete Screen here later
 
-        // Destroy the dragon completely
-        Destroy(gameObject);
+        // This line must be here!
+        if (GameManager.Instance != null)
+        {
+            Debug.Log("Dragon defeated → Triggering Win!");
+            GameManager.Instance.PlayerWon();
+        }
+        else
+            Debug.LogError("GameManager Instance not found!");
+
+            // Destroy the dragon completely
+            Destroy(gameObject);
     }
 
-    // =======================
-    // HELPERS
-    // =======================
-    void MoveTowardsPlayer(float speed)
-    {
-        if (player == null) return;
-        Vector2 direction = (player.position -
-            transform.position).normalized;
-        rb.linearVelocity = direction * speed;
-    }
+        // =======================
+        // HELPERS
+        // =======================
+        void MoveTowardsPlayer(float speed)
+        {
+            if (player == null) return;
+            Vector2 direction = (player.position -
+                transform.position).normalized;
+            rb.linearVelocity = direction * speed;
+        }
 
-    void PlayAnimation(string animName)
-    {
-        if (animator != null)
-            animator.Play(animName);
-    }
+        void SetMoving(bool moving)
+        {
+            if (characterAnimator != null)
+                characterAnimator.SetBool("IsMoving", moving);
+        }
 }

@@ -36,6 +36,8 @@ public class PlayerHP : MonoBehaviour
             Die();
     }
 
+    
+
     public void Heal(int amount)
     {
         currentHealth += amount;
@@ -43,7 +45,7 @@ public class PlayerHP : MonoBehaviour
         UpdateHealthUI();
     }
 
-    void UpdateHealthUI()
+    public void UpdateHealthUI()
     {
         // Update the slider fill
         if (healthBar != null)
@@ -54,9 +56,19 @@ public class PlayerHP : MonoBehaviour
             healthText.text = currentHealth + " / " + maxHealth;
     }
 
-    void Die()
+    public virtual void Die()
     {
-        Debug.Log("Player has died!");
+        Debug.Log("Die() called on " + gameObject.name);
+        Debug.Log("GameManager.Instance is: " + 
+            (GameManager.Instance == null ? "NULL!" : "Found!"));
+
+        if (GameManager.Instance != null)
+            GameManager.Instance.PlayerDied();
+        else
+            Debug.LogWarning("GameManager instance not found!");
+
         gameObject.SetActive(false);
     }
+
+    
 }

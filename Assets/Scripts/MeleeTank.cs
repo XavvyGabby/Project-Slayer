@@ -8,7 +8,7 @@ public class MeleeTank : MonoBehaviour
 
     [Header("Contact Damage")]
     public int damage = 15;
-    public float damageCooldown = 1f;   // Seconds between hits
+    public float damageCooldown = 1f;
 
     private float damageTimer = 0f;
     private bool playerInContact = false;
@@ -16,10 +16,16 @@ public class MeleeTank : MonoBehaviour
     private Rigidbody2D rb;
     private Transform player;
     private PlayerHP playerHP;
+    private Animator characterAnimator;
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        characterAnimator = GetComponentInChildren<Animator>();
+
+        if (characterAnimator == null)
+            Debug.LogWarning("MeleeTank: No Animator found!");
+
         FindPlayer();
     }
 
@@ -37,22 +43,22 @@ public class MeleeTank : MonoBehaviour
 
     void Update()
     {
-        if (player == null)
-        {
-            FindPlayer();
-            return;
-        }
+        if (player == null) { FindPlayer(); return; }
 
         float distanceToPlayer = Vector2.Distance(
             transform.position, player.position);
 
-        // Chase player within detection range
         if (distanceToPlayer <= detectionRange)
+        {
             MoveTowardsPlayer();
+            SetMoving(true);
+        }
         else
+        {
             rb.linearVelocity = Vector2.zero;
+            SetMoving(false);
+        }
 
-        // Handle contact damage cooldown
         if (playerInContact)
         {
             damageTimer += Time.deltaTime;
@@ -76,43 +82,48 @@ public class MeleeTank : MonoBehaviour
         if (playerHP != null)
         {
             playerHP.TakeDamage(damage);
+
+            // Trigger attack animation
+            if (characterAnimator != null)
+                characterAnimator.SetTrigger("Attack");
+
             Debug.Log("MeleeTank hit player for " +
                 damage + " damage!");
         }
     }
 
-    // Player enters contact
+    void SetMoving(bool moving)
+    {
+        if (characterAnimator != null)
+            characterAnimator.SetBool("IsMoving", moving);
+    }
+
     void OnCollisionEnter2D(Collision2D other)
     {
         if (other.gameObject.CompareTag("Player"))
         {
             playerInContact = true;
-            damageTimer = damageCooldown; // Deal damage immediately on first contact
-            Debug.Log("MeleeTank: Player contact started!");
+            damageTimer = damageCooldown;
         }
     }
 
-    // Player stays in contact
     void OnCollisionStay2D(Collision2D other)
     {
         if (other.gameObject.CompareTag("Player"))
             playerInContact = true;
     }
 
-    // Player leaves contact
     void OnCollisionExit2D(Collision2D other)
     {
         if (other.gameObject.CompareTag("Player"))
         {
             playerInContact = false;
             damageTimer = 0f;
-            Debug.Log("MeleeTank: Player contact ended!");
         }
     }
 
     void OnDrawGizmosSelected()
     {
-        // Detection range in yellow
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireSphere(transform.position, detectionRange);
     }

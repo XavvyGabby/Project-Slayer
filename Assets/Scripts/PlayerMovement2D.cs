@@ -16,7 +16,7 @@ public class PlayerMovement2D : MonoBehaviour
     // Movement sound effect tracking
     private float movementSoundCooldown = 0.3f;
     private float movementSoundTimer = 0f;
-    private bool isMoving = false;
+    private bool IsMoving = false;
     private Animator playerAnimator; // Reference to the player's Animator for movement animations
 
     void Awake()
@@ -74,16 +74,16 @@ public class PlayerMovement2D : MonoBehaviour
         movement = inputActions.Player.Move.ReadValue<Vector2>();
 
         // Track if player is moving for sound effects
-        isMoving = movement.magnitude > 0.1f;
+        IsMoving = movement.magnitude > 0.1f;
 
         // Add this block for animation
         if (playerAnimator != null)
         {
-            playerAnimator.SetBool("isMoving", isMoving);
+            playerAnimator.SetBool("IsMoving", IsMoving);
         }
 
         // Play movement sound at intervals
-        if (isMoving)
+        if (IsMoving)
         {
             movementSoundTimer -= Time.deltaTime;
             if (movementSoundTimer <= 0f)

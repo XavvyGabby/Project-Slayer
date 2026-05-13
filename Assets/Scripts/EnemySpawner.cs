@@ -57,21 +57,21 @@ public class EnemySpawner : MonoBehaviour
     {
         if (allWavesComplete) return;
 
-        // Clean up destroyed enemies
         activeEnemies.RemoveAll(e => e == null);
 
-        // Update wave timer UI
         if (waveTimerText != null)
             waveTimerText.text = "Time: " +
                 Mathf.CeilToInt(waveCountdown).ToString();
 
-        // Check if current wave is cleared
         if (!isSpawning && activeEnemies.Count == 0
             && currentWave > 0 && currentWave < 3)
         {
+            // Save checkpoint when wave is cleared!
+            if (GameManager.Instance != null)
+                GameManager.Instance.SaveCheckpoint(currentWave);
+
             waveCountdown -= Time.deltaTime;
 
-            // Update wave text
             if (waveText != null)
                 waveText.text = "Wave " + currentWave +
                     " Complete!\nNext wave in: " +
@@ -305,6 +305,28 @@ public class EnemySpawner : MonoBehaviour
         return spawnPos;
     }
 
+    // Add restart from checkpoint method
+    public void RestartFromWave(int wave)
+    {
+        StopAllCoroutines();
+        activeEnemies.RemoveAll(e => e == null);
+
+        // Destroy remaining enemies
+        foreach (GameObject enemy in activeEnemies)
+            if (enemy != null) Destroy(enemy);
+
+        activeEnemies.Clear();
+        allWavesComplete = false;
+
+        // Start from checkpoint wave
+        currentWave = wave;
+        waveCountdown = timeBetweenWaves;
+
+        StartCoroutine(StartNextWave());
+
+        Debug.Log("Restarting from Wave " + (wave + 1));
+    }
+
     void OnDrawGizmos()
     {
         if (mainCamera == null) return;
@@ -318,5 +340,10 @@ public class EnemySpawner : MonoBehaviour
             mainCamera.transform.position,
             new Vector3(camWidth * 2, camHeight * 2, 0)
         );
+    }
+
+    internal void CleanUpAllEnemies()
+    {
+        throw new System.NotImplementedException();
     }
 }
