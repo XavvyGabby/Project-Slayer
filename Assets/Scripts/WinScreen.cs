@@ -35,12 +35,20 @@ public class WinScreen : MonoBehaviour
 
     public void OnMainMenuClicked()
     {
+        if (AudioManager.instance != null)
+        {
+            AudioManager.instance.ButtonPress();
+        }
         Time.timeScale = 1f;
         SceneManager.LoadScene("MainMenu"); // ← must match scene name
     }
 
     public void OnPlayAgainClicked()
     {
+        if (AudioManager.instance != null)
+        {
+            AudioManager.instance.ButtonPress();
+        }
         Time.timeScale = 1f;
         SceneManager.LoadScene("ProjectSlayer"); // ← must match scene name
     }

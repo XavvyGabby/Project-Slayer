@@ -47,6 +47,10 @@ public class DeathScreen : MonoBehaviour
 
     public void OnRetryClicked()
     {
+        if (AudioManager.instance != null)
+        {
+            AudioManager.instance.ButtonPress();
+        }
         // Hide death screen
         if (deathScreenPanel != null)
             deathScreenPanel.SetActive(false);
@@ -59,6 +63,10 @@ public class DeathScreen : MonoBehaviour
     // In DeathScreen.cs
     public void OnMainMenuClicked()
     {
+        if (AudioManager.instance != null)
+        {
+            AudioManager.instance.ButtonPress();
+        }
         Time.timeScale = 1f;
         SceneManager.LoadScene("MainMenu"); // ← must match scene name
     }

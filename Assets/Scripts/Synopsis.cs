@@ -54,6 +54,10 @@ public class Synopsis : MonoBehaviour
 
     public void OnContinueClicked()
     {
+        if (AudioManager.instance != null)
+        {
+            AudioManager.instance.ButtonPress();
+        }
         SceneManager.LoadScene("MainMenu");
     }
 

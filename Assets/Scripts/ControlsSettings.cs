@@ -49,6 +49,10 @@ public class ControlsSettings : MonoBehaviour
 
     public void OnBackClicked()
     {
+        if (AudioManager.instance != null)
+        {
+            AudioManager.instance.ButtonPress();
+        }
         SceneManager.LoadScene("MainMenu");
     }
 }
