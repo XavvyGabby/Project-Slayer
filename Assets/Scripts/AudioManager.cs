@@ -17,6 +17,8 @@ public class AudioManager : MonoBehaviour
     public AudioClip backgroundMusicClip;
     public AudioClip playerWalkClip;
     public AudioClip playerDamageClip;
+    public AudioClip buttonPressClip;
+    public AudioClip menuMusicClip;
 
 
 
@@ -111,6 +113,7 @@ public class AudioManager : MonoBehaviour
         }
     }
 
+    // Play player walk sound
     public void PlayerWalk()
     {
         if (SFXSource != null && playerWalkClip != null)
@@ -123,6 +126,7 @@ public class AudioManager : MonoBehaviour
         }
     }   
 
+    // Play player damage sound
     public void PlayerDamage()
     {
         if (SFXSource != null && playerDamageClip != null)
@@ -132,6 +136,36 @@ public class AudioManager : MonoBehaviour
         else
         {
             Debug.LogWarning("AudioManager: SFX Source or Player Damage Clip not assigned!");
+        }
+    }
+
+    // Play button press sound
+    public void ButtonPress()
+    {
+        // You can assign a button press sound clip and play it here
+        if (SFXSource != null && buttonPressClip != null)
+        {
+            SFXSource.PlayOneShot(buttonPressClip);
+        }
+
+        else 
+        {
+            Debug.LogWarning("AudioManager: SFX Source or Button Press Clip not assigned!");
+        }
+    }
+
+    // Play menu music
+    public void PlayMenuMusic()
+    {
+        if (MusicSource != null && menuMusicClip != null)
+        {
+            MusicSource.clip = menuMusicClip;
+            MusicSource.loop = true;
+            MusicSource.Play();
+        }
+        else
+        {
+            Debug.LogWarning("AudioManager: Music Source or Menu Music Clip not assigned!");
         }
     }
 
@@ -150,5 +184,29 @@ public class AudioManager : MonoBehaviour
 
         Debug.LogError("AudioManager: Could not find AudioManager! Make sure a GameObject tagged as 'audio' exists in the scene.");
         return null;
+    }
+
+    // Set music volume
+    public void SetMusicVolume(float volume)
+    {
+        if (MusicSource != null)
+        {
+            MusicSource.volume = volume;
+            Debug.Log("Music volume set to: " + volume);
+        }
+        else
+            Debug.LogWarning("AudioManager: Music Source not assigned!");
+    }
+
+    // Set SFX volume
+    public void SetSFXVolume(float volume)
+    {
+        if (SFXSource != null)
+        {
+            SFXSource.volume = volume;
+            Debug.Log("SFX volume set to: " + volume);
+        }
+        else
+            Debug.LogWarning("AudioManager: SFX Source not assigned!");
     }
 }

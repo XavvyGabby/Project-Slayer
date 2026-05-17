@@ -1647,6 +1647,7 @@ MonoBehaviour:
   backgroundMusicClip: {fileID: 8300000, guid: 02104b267bd36574491d9e2f907ba571, type: 3}
   playerWalkClip: {fileID: 8300000, guid: e342fbd046471f84dbb8c7a83bb336c2, type: 3}
   playerDamageClip: {fileID: 8300000, guid: 9e30d81ea7a954a4fad62ce2e5d07077, type: 3}
+  buttonPressClip: {fileID: 8300000, guid: 8b6e64ba0b5183046bd0e65508d38b7c, type: 3}
 --- !u!4 &459834967
 Transform:
   m_ObjectHideFlags: 0
