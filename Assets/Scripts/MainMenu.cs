@@ -15,7 +15,7 @@ public class MainMenu : MonoBehaviour
         if (AudioManager.instance != null)
             AudioManager.instance.ButtonPress();
 
-        SceneManager.LoadScene("SampleScene");
+        SceneManager.LoadScene("ProjectSlayer");
     }
 
     public void OnControlsClicked()

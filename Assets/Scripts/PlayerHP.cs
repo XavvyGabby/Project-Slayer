@@ -61,7 +61,8 @@ public class PlayerHP : MonoBehaviour
         Debug.Log("Die() called on " + gameObject.name);
         Debug.Log("GameManager.Instance is: " + 
             (GameManager.Instance == null ? "NULL!" : "Found!"));
-
+            
+        //Observer pattern: Notify GameManager of player death
         if (GameManager.Instance != null)
             GameManager.Instance.PlayerDied();
         else

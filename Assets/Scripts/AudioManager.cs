@@ -1,8 +1,8 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class AudioManager : MonoBehaviour
 {
-    // Singleton instance
     public static AudioManager instance;
 
     [Header("---Audio Sources---")]
@@ -20,193 +20,213 @@ public class AudioManager : MonoBehaviour
     public AudioClip buttonPressClip;
     public AudioClip menuMusicClip;
 
-
-
-
-
     void Awake()
     {
-        // Set up singleton
         if (instance == null)
         {
             instance = this;
             DontDestroyOnLoad(gameObject);
+
+            // Listen for scene changes
+            SceneManager.sceneLoaded += OnSceneLoaded;
         }
         else
         {
             Destroy(gameObject);
         }
+    }
 
-        // IMPORTANT: Tag this GameObject as "audio" in the Inspector for easy connection by other scripts
-        // To use elsewhere: AudioManager audioManager = GameObject.FindWithTag("audio").GetComponent<AudioManager>();
+    // Automatically called every time a scene loads
+    void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        Debug.Log("Scene loaded: " + scene.name);
+
+        switch (scene.name)
+        {
+            case "Synopsis":
+                PlayMenuMusic();
+                break;
+
+            case "MainMenu":
+                PlayMenuMusic();
+                break;
+
+            case "ControlsAndSettings":
+                PlayMenuMusic();
+                break;
+
+            case "ProjectSlayer":
+                PlayGameMusic();
+                break;
+
+            default:
+                Debug.LogWarning("AudioManager: " +
+                    "No music assigned for scene: " +
+                    scene.name);
+                break;
+        }
+    }
+
+    void OnDestroy()
+    {
+        // Clean up listener when destroyed
+        SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 
     void Start()
     {
-        // Play background music on game start
-        if (MusicSource != null && backgroundMusicClip != null)
-        {
-            MusicSource.clip = backgroundMusicClip;
-            MusicSource.loop = true;
-            MusicSource.Play();
-        }
+        // Play music for starting scene
+        string currentScene =
+            SceneManager.GetActiveScene().name;
+
+        if (currentScene == "Synopsis" ||
+            currentScene == "MainMenu" ||
+            currentScene == "ControlsAndSettings")
+            PlayMenuMusic();
         else
-        {
-            Debug.LogWarning("AudioManager: Music Source or Background Music Clip not assigned!");
-        }
-    }
-
-    void Update()
-    {
-        
-    }
-
-    // Play bow draw sound
-    public void PlayBowDraw()
-    {
-        if (SFXSource != null && bowDrawClip != null)
-        {
-            SFXSource.PlayOneShot(bowDrawClip);
-        }
-        else
-        {
-            Debug.LogWarning("AudioManager: SFX Source or Bow Draw Clip not assigned!");
-        }
-    }
-
-    // Play arrow shoot sound
-    public void PlayArrowShoot()
-    {
-        if (SFXSource != null && arrowShootClip != null)
-        {
-            SFXSource.PlayOneShot(arrowShootClip);
-        }
-        else
-        {
-            Debug.LogWarning("AudioManager: SFX Source or Arrow Shoot Clip not assigned!");
-        }
-    }
-
-    // Play spear attack sound
-    public void PlaySpearAttack()
-    {
-        if (SFXSource != null && spearAttackClip != null)
-        {
-            SFXSource.PlayOneShot(spearAttackClip);
-        }
-        else
-        {
-            Debug.LogWarning("AudioManager: SFX Source or Spear Attack Clip not assigned!");
-        }
-    }
-
-    // Play sword attack sound
-    public void PlaySwordAttack()
-    {
-        if (SFXSource != null && swordAttackClip != null)
-        {
-            SFXSource.PlayOneShot(swordAttackClip);
-        }
-        else
-        {
-            Debug.LogWarning("AudioManager: SFX Source or Sword Attack Clip not assigned!");
-        }
-    }
-
-    // Play player walk sound
-    public void PlayerWalk()
-    {
-        if (SFXSource != null && playerWalkClip != null)
-        {
-            SFXSource.PlayOneShot(playerWalkClip);
-        }
-        else
-        {
-            Debug.LogWarning("AudioManager: SFX Source or Player Walk Clip not assigned!");
-        }
-    }   
-
-    // Play player damage sound
-    public void PlayerDamage()
-    {
-        if (SFXSource != null && playerDamageClip != null)
-        {
-            SFXSource.PlayOneShot(playerDamageClip);
-        }
-        else
-        {
-            Debug.LogWarning("AudioManager: SFX Source or Player Damage Clip not assigned!");
-        }
-    }
-
-    // Play button press sound
-    public void ButtonPress()
-    {
-        // You can assign a button press sound clip and play it here
-        if (SFXSource != null && buttonPressClip != null)
-        {
-            SFXSource.PlayOneShot(buttonPressClip);
-        }
-
-        else 
-        {
-            Debug.LogWarning("AudioManager: SFX Source or Button Press Clip not assigned!");
-        }
+            PlayGameMusic();
     }
 
     // Play menu music
     public void PlayMenuMusic()
     {
-        if (MusicSource != null && menuMusicClip != null)
+        if (MusicSource == null || menuMusicClip == null)
         {
-            MusicSource.clip = menuMusicClip;
-            MusicSource.loop = true;
-            MusicSource.Play();
+            Debug.LogWarning("AudioManager: " +
+                "Music Source or Menu Music not assigned!");
+            return;
         }
-        else
-        {
-            Debug.LogWarning("AudioManager: Music Source or Menu Music Clip not assigned!");
-        }
+
+        // Don't restart if already playing menu music
+        if (MusicSource.clip == menuMusicClip &&
+            MusicSource.isPlaying)
+            return;
+
+        MusicSource.clip = menuMusicClip;
+        MusicSource.loop = true;
+        MusicSource.Play();
+        Debug.Log("Playing menu music!");
     }
 
-    // Static helper method to find AudioManager by tag
+    // Play game music
+    public void PlayGameMusic()
+    {
+        if (MusicSource == null ||
+            backgroundMusicClip == null)
+        {
+            Debug.LogWarning("AudioManager: " +
+                "Music Source or Game Music not assigned!");
+            return;
+        }
+
+        // Don't restart if already playing game music
+        if (MusicSource.clip == backgroundMusicClip &&
+            MusicSource.isPlaying)
+            return;
+
+        MusicSource.clip = backgroundMusicClip;
+        MusicSource.loop = true;
+        MusicSource.Play();
+        Debug.Log("Playing game music!");
+    }
+
+    // Rest of existing methods stay the same...
+    public void PlayBowDraw()
+    {
+        if (SFXSource != null && bowDrawClip != null)
+            SFXSource.PlayOneShot(bowDrawClip);
+        else
+            Debug.LogWarning("AudioManager: " +
+                "SFX Source or Bow Draw Clip not assigned!");
+    }
+
+    public void PlayArrowShoot()
+    {
+        if (SFXSource != null && arrowShootClip != null)
+            SFXSource.PlayOneShot(arrowShootClip);
+        else
+            Debug.LogWarning("AudioManager: " +
+                "SFX Source or Arrow Shoot Clip not assigned!");
+    }
+
+    public void PlaySpearAttack()
+    {
+        if (SFXSource != null && spearAttackClip != null)
+            SFXSource.PlayOneShot(spearAttackClip);
+        else
+            Debug.LogWarning("AudioManager: " +
+                "SFX Source or Spear Attack Clip not assigned!");
+    }
+
+    public void PlaySwordAttack()
+    {
+        if (SFXSource != null && swordAttackClip != null)
+            SFXSource.PlayOneShot(swordAttackClip);
+        else
+            Debug.LogWarning("AudioManager: " +
+                "SFX Source or Sword Attack Clip not assigned!");
+    }
+
+    public void PlayerWalk()
+    {
+        if (SFXSource != null && playerWalkClip != null)
+            SFXSource.PlayOneShot(playerWalkClip);
+        else
+            Debug.LogWarning("AudioManager: " +
+                "SFX Source or Player Walk Clip not assigned!");
+    }
+
+    public void PlayerDamage()
+    {
+        if (SFXSource != null && playerDamageClip != null)
+            SFXSource.PlayOneShot(playerDamageClip);
+        else
+            Debug.LogWarning("AudioManager: " +
+                "SFX Source or Player Damage Clip not assigned!");
+    }
+
+    public void ButtonPress()
+    {
+        if (SFXSource != null && buttonPressClip != null)
+            SFXSource.PlayOneShot(buttonPressClip);
+        else
+            Debug.LogWarning("AudioManager: " +
+                "SFX Source or Button Press Clip not assigned!");
+    }
+
+    public void SetMusicVolume(float volume)
+    {
+        if (MusicSource != null)
+            MusicSource.volume = volume;
+        else
+            Debug.LogWarning("AudioManager: " +
+                "Music Source not assigned!");
+    }
+
+    public void SetSFXVolume(float volume)
+    {
+        if (SFXSource != null)
+            SFXSource.volume = volume;
+        else
+            Debug.LogWarning("AudioManager: " +
+                "SFX Source not assigned!");
+    }
+
     public static AudioManager GetInstance()
     {
         if (instance != null)
             return instance;
 
-        GameObject AudioObj = GameObject.FindWithTag("Audio");
+        GameObject AudioObj =
+            GameObject.FindWithTag("Audio");
         if (AudioObj != null)
         {
             instance = AudioObj.GetComponent<AudioManager>();
             return instance;
         }
 
-        Debug.LogError("AudioManager: Could not find AudioManager! Make sure a GameObject tagged as 'audio' exists in the scene.");
+        Debug.LogError("AudioManager: Could not find " +
+            "AudioManager!");
         return null;
-    }
-
-    // Set music volume
-    public void SetMusicVolume(float volume)
-    {
-        if (MusicSource != null)
-        {
-            MusicSource.volume = volume;
-            Debug.Log("Music volume set to: " + volume);
-        }
-        else
-            Debug.LogWarning("AudioManager: Music Source not assigned!");
-    }
-
-    // Set SFX volume
-    public void SetSFXVolume(float volume)
-    {
-        if (SFXSource != null)
-        {
-            SFXSource.volume = volume;
-            Debug.Log("SFX volume set to: " + volume);
-        }
-        else
-            Debug.LogWarning("AudioManager: SFX Source not assigned!");
     }
 }
